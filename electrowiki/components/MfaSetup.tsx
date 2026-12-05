@@ -40,7 +40,11 @@ export default function MfaSetup() {
     setBusy(true); setError('');
     const supabase = createClient();
     const { data: factors } = await supabase.auth.mfa.listFactors();
-    const unverified = factors?.totp?.filter((item) => item.status === 'unverified') ?? [];
+    const unverified = factors?.all?.filter(
+  (item) =>
+    item.factor_type === 'totp' &&
+    item.status === 'unverified'
+) ?? [];
     for (const pending of unverified) {
       await supabase.auth.mfa.unenroll({ factorId: pending.id });
     }
